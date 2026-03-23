@@ -1,0 +1,18 @@
+{
+  "random_init_confirmed": true,
+  "model_init_line": "models.efficientnet_b0(weights=None)",
+  "best_lr": 0.025,
+  "best_scheduler": "cosine",
+  "best_weight_decay": 0.0005,
+  "mixup_alpha": 0.2,
+  "best_val_acc_final_config": 0.8008746355685131,
+  "final_eval_accuracy": 0.825515386913654,
+  "final_eval_loss": 0.6113372510997509,
+  "observations": [
+    "Best LR from phase A is 0.025 with best val acc 0.5327.",
+    "Cosine schedule improved best val acc from 0.7195 to 0.7268 (delta +0.0073).",
+    "Weight decay 5e-4 outperformed 1e-4: 0.7837 vs 0.7469.",
+    "Mixup alpha 0.2 gave strongest validation performance: best val acc 0.8009.",
+    "Final evaluation accuracy is 0.8255 with loss 0.6113."
+  ]
+}

@@ -1,0 +1,356 @@
+% AI6103 Homework Report (Second Run)
+\documentclass[letterpaper]{article}
+\usepackage{aaai24}
+\usepackage{times}
+\usepackage{helvet}
+\usepackage{courier}
+\usepackage[utf8]{inputenc}
+\usepackage[hyphens]{url}
+\urlstyle{rm}
+\def\UrlFont{\rm}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[square,numbers]{natbib}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{subcaption}
+\usepackage[table]{xcolor}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{placeins}
+\frenchspacing
+\setlength{\pdfpagewidth}{8.5in}
+\setlength{\pdfpageheight}{11in}
+
+\title{AI6103 Assignment Report:\\EfficientNet-B0 Hyperparameter Study on Food-11}
+\author{Prithvi Nishal}
+\affiliations{
+Graduate ID: G2504965H\\
+Nanyang Technological University
+}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible,
+  frame=single,
+  breaklines=true,
+  keepspaces=true
+}
+
+\begin{document}
+\nocopyright
+\maketitle
+
+\begin{abstract}
+In this report, I present my second run of the AI6103 Food-11 assignment using EfficientNet-B0 trained from scratch. I compare initial learning rate, learning-rate schedule, weight decay, and mixup while keeping the rest of the setup fixed (SGD with momentum 0.9, batch size 128). To make results repeatable, I enable deterministic settings for Python/NumPy/PyTorch/CUDA and DataLoader workers. The final setup is LR 0.025 with cosine annealing, weight decay $5\times10^{-4}$, and mixup $\alpha=0.2$, which gives 82.55\% test accuracy.
+\end{abstract}
+
+\section{1. Setup and Assignment Compliance}
+\textbf{Network and optimizer.} I use EfficientNet-B0 from torchvision with random initialization (\texttt{weights=None}), cross-entropy loss, and SGD with momentum 0.9 for all experiments.
+
+\textbf{Dataset and split sizes.} Food-11 contains 16,643 images split into 9,866 training, 3,430 validation, and 3,347 test images.
+
+\textbf{Batch size.} The batch size is fixed to 128 for all experiments, as required.
+
+\textbf{Preprocessing and augmentation.} Images are resized to $100\times100$. I apply the required training augmentations: random crop (with 12-pixel zero padding) and random horizontal flip ($p=0.5$). The transform code is shown below.
+
+\begin{lstlisting}[language=Python]
+transforms.Compose([
+    transforms.Resize((100, 100)),
+    transforms.RandomCrop(100, padding=12,
+                          padding_mode="constant"),
+    transforms.RandomHorizontalFlip(p=0.5),
+    transforms.ToTensor(),
+    transforms.Normalize(mean=mean, std=std),
+])
+\end{lstlisting}
+
+\textbf{Training-set normalization statistics.}
+\[
+\begin{aligned}
+\mu &= [0.5548,\,0.4508,\,0.3435],\\
+\sigma &= [0.2653,\,0.2677,\,0.2749].
+\end{aligned}
+\]
+
+\textbf{Reproducibility controls.}
+To improve repeatability, I enable explicit deterministic settings:
+\begin{lstlisting}[language=Python]
+def seed_everything(seed):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+    torch.use_deterministic_algorithms(True, warn_only=True)
+\end{lstlisting}
+I also seed DataLoader workers via \texttt{worker\_init\_fn} and a fixed \texttt{torch.Generator}.
+
+\textbf{Evaluation protocol.} Hyperparameters in Sections 3--6 are selected using only validation performance. The test set is touched once, after all tuning is complete.
+
+\section{2. Data Understanding and Preprocessing}
+Food-11 has large visual variation within each class (lighting, scale, occlusion, and plating style), and some classes share similar colors and textures. In my runs, this made optimization sensitive to hyperparameters, especially in early epochs. The normalization statistics above help by stabilizing channel scales.
+
+I apply the required augmentation pair (random crop with 12-pixel zero padding and random horizontal flip) only on training data. Validation and test use deterministic resize+normalize transforms so evaluation reflects generalization rather than augmentation randomness.
+
+Random cropping adds translation robustness, and horizontal flipping helps when left-right orientation is not class-defining. Together, they reduce overfitting in long training.
+
+\section{3. Learning Rate Study}
+I tested three learning rates for 15 epochs: 0.1, 0.025, and 0.001 (batch size 128, no schedule, no weight decay).
+
+\begin{table}[H]
+\centering
+\caption{Learning rate results (final epoch metrics)}
+\label{tab:lr_final}
+\begin{tabular}{lcccc}
+\toprule
+LR & Train L & Val L & Train A & Val A \\
+\midrule
+0.1   & 1.3270 & \textbf{1.4756} & 0.5398 & 0.5044 \\
+0.025 & \textbf{1.2263} & 1.5106 & \textbf{0.5785} & \textbf{0.5227} \\
+0.001 & 1.6462 & 1.6313 & 0.4218 & 0.4414 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Required Findings}
+(1) Best training loss/accuracy: LR 0.025.
+(2) Best validation loss: LR 0.1.
+(3) Best validation accuracy: LR 0.025.
+(4) Best LR minimizing training loss: LR 0.025.
+
+\subsection*{Discussion}
+LR 0.001 underfits within 15 epochs because both train and validation losses stay high. LR 0.1 reaches lower validation loss, but LR 0.025 gives better validation accuracy and more stable behavior overall. Based on this tradeoff, I selected LR 0.025 for later stages.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.31\columnwidth}
+    \includegraphics[width=\linewidth]{../plots/lr_0p1_metrics_loss.png}
+    \caption{0.1 loss}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.31\columnwidth}
+    \includegraphics[width=\linewidth]{../plots/lr_0p1_metrics_accuracy.png}
+    \caption{0.1 acc}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.31\columnwidth}
+    \includegraphics[width=\linewidth]{../plots/lr_0p025_metrics_loss.png}
+    \caption{0.025 loss}
+  \end{subfigure}
+  \begin{subfigure}[b]{0.31\columnwidth}
+    \includegraphics[width=\linewidth]{../plots/lr_0p025_metrics_accuracy.png}
+    \caption{0.025 acc}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.31\columnwidth}
+    \includegraphics[width=\linewidth]{../plots/lr_0p001_metrics_loss.png}
+    \caption{0.001 loss}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.31\columnwidth}
+    \includegraphics[width=\linewidth]{../plots/lr_0p001_metrics_accuracy.png}
+    \caption{0.001 acc}
+  \end{subfigure}
+  \caption{Learning-rate study curves for all three learning rates.}
+\end{figure}
+
+\FloatBarrier
+
+\section{4. Learning Rate Schedule}
+Using LR 0.025 and keeping other settings fixed, I compared two 300-epoch runs: constant LR vs cosine annealing.
+
+Cosine annealing starts with larger updates and then gradually reduces step size. In my runs, this helped training remain more stable in late epochs than constant LR.
+
+Cosine schedule equation:
+\begin{equation}
+\eta_t = \eta_{\min} + \frac{1}{2}(\eta_0-\eta_{\min})\left(1+\cos\frac{\pi t}{T}\right),\quad t\in[0,T],
+\end{equation}
+with $\eta_0=0.025$, $\eta_{\min}=0$, and $T=300$.
+
+\begin{table}[h]
+\centering
+\caption{Schedule comparison (final epoch metrics)}
+\label{tab:schedule_final}
+\begin{tabular}{lcccc}
+\toprule
+Schedule & Train L & Val L & Train A & Val A \\
+\midrule
+Constant & 0.1097 & 2.0173 & 0.9648 & 0.6187 \\
+Cosine   & \textbf{0.0162} & \textbf{1.7864} & \textbf{0.9953} & \textbf{0.7134} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Discussion}
+With constant LR, training accuracy becomes very high but validation degrades late in training, which indicates overfitting. Cosine annealing gives better final train and validation metrics (Val A 0.7134 vs 0.6187), so I kept cosine for the remaining experiments.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.48\columnwidth}
+    \includegraphics[width=\linewidth]{../plots/schedule_constant_metrics_loss.png}
+    \caption{Constant loss}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.48\columnwidth}
+    \includegraphics[width=\linewidth]{../plots/schedule_constant_metrics_accuracy.png}
+    \caption{Constant accuracy}
+  \end{subfigure}
+  \begin{subfigure}[b]{0.48\columnwidth}
+    \includegraphics[width=\linewidth]{../plots/schedule_cosine_metrics_loss.png}
+    \caption{Cosine loss}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.48\columnwidth}
+    \includegraphics[width=\linewidth]{../plots/schedule_cosine_metrics_accuracy.png}
+    \caption{Cosine accuracy}
+  \end{subfigure}
+  \caption{Schedule comparison curves: constant LR vs cosine annealing (300 epochs).}
+\end{figure}
+
+\FloatBarrier
+
+\section{5. Weight Decay Study}
+With LR 0.025 and cosine schedule fixed, I tested two decay coefficients for 300 epochs.
+
+For $\mathbf{w}\in\mathbb{R}^n$ and loss $\mathcal{L}(\mathbf{w})$, regularized objective:
+\begin{equation}
+\mathcal{L}'(\mathbf{w}) = \mathcal{L}(\mathbf{w}) + \frac{\lambda}{2}\|\mathbf{w}\|_2^2.
+\end{equation}
+Gradient-descent update:
+\begin{equation}
+\mathbf{w}_{t+1}=\mathbf{w}_t-\eta\nabla\mathcal{L}(\mathbf{w}_t)-\eta\lambda\mathbf{w}_t,
+\end{equation}
+which yields the standard weight-decay interpretation.
+
+\begin{table}[h]
+\centering
+\caption{Weight decay comparison (final epoch metrics)}
+\label{tab:wd_final}
+\begin{tabular}{lcccc}
+\toprule
+$\lambda$ & Train L & Val L & Train A & Val A \\
+\midrule
+$1\times10^{-4}$ & 0.0173 & 1.5524 & 0.9960 & 0.7242 \\
+$5\times10^{-4}$ & \textbf{0.0116} & \textbf{1.1050} & \textbf{0.9986} & \textbf{0.7706} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Discussion}
+Both settings fit the training set well, but $5\times10^{-4}$ gives clearly better validation performance than $1\times10^{-4}$. So I selected $5\times10^{-4}$ for the final experiment.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.48\columnwidth}
+    \includegraphics[width=\linewidth]{../plots/wd_1e4_metrics_loss.png}
+    \caption{WD $10^{-4}$ loss}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.48\columnwidth}
+    \includegraphics[width=\linewidth]{../plots/wd_1e4_metrics_accuracy.png}
+    \caption{WD $10^{-4}$ accuracy}
+  \end{subfigure}
+  \begin{subfigure}[b]{0.48\columnwidth}
+    \includegraphics[width=\linewidth]{../plots/wd_5e4_metrics_loss.png}
+    \caption{WD $5\times10^{-4}$ loss}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.48\columnwidth}
+    \includegraphics[width=\linewidth]{../plots/wd_5e4_metrics_accuracy.png}
+    \caption{WD $5\times10^{-4}$ accuracy}
+  \end{subfigure}
+  \caption{Weight-decay comparison curves under LR 0.025 + cosine schedule.}
+\end{figure}
+
+\FloatBarrier
+
+\section{6. Mixup Study and Final Test}
+Using the best setup so far (LR 0.025, cosine, $\lambda=5\times10^{-4}$), I applied mixup with $\alpha=0.2$ for 300 epochs.
+
+\begin{equation}
+\begin{aligned}
+\lambda &\sim \mathrm{Beta}(\alpha,\alpha),\\
+\tilde{\mathbf{x}} &= \lambda\mathbf{x}_i + (1-\lambda)\mathbf{x}_j,\\
+\tilde{\mathbf{y}} &= \lambda\mathbf{y}_i + (1-\lambda)\mathbf{y}_j.
+\end{aligned}
+\end{equation}
+The corresponding beta-PDF plot for $\alpha=0.2$ is included in Figure~\ref{fig:mixup_pdf}.
+
+\begin{table}[h]
+\centering
+\caption{Mixup and final evaluation}
+\label{tab:mixup_final}
+\begin{tabular}{lc}
+\toprule
+Metric & Value \\
+\midrule
+Best validation accuracy (mixup) & 0.8009 \\
+Final validation accuracy (mixup) & 0.7927 \\
+Final test loss & 0.6113 \\
+Final test accuracy & \textbf{0.8255} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Discussion}
+Compared with the no-mixup baseline, mixup improves validation accuracy (0.7927 vs 0.7706 final, and 0.8009 best). Training loss is higher with mixup, which is expected because targets are soft combinations. The final test accuracy is 0.8255.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.48\columnwidth}
+    \includegraphics[width=\linewidth]{../plots/wd_5e4_metrics_loss.png}
+    \caption{No mixup loss}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.48\columnwidth}
+    \includegraphics[width=\linewidth]{../plots/wd_5e4_metrics_accuracy.png}
+    \caption{No mixup accuracy}
+  \end{subfigure}
+  \begin{subfigure}[b]{0.48\columnwidth}
+    \includegraphics[width=\linewidth]{../plots/mixup_a02_metrics_loss.png}
+    \caption{Mixup loss}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.48\columnwidth}
+    \includegraphics[width=\linewidth]{../plots/mixup_a02_metrics_accuracy.png}
+    \caption{Mixup accuracy}
+  \end{subfigure}
+  \caption{Effect of mixup: direct curve comparison against the best no-mixup baseline (WD $5\times10^{-4}$).}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\columnwidth]{../plots/mixup_beta_pdf.png}
+  \caption{Beta distribution PDF for mixup ($\alpha=0.2$).}
+  \label{fig:mixup_pdf}
+\end{figure}
+
+\FloatBarrier
+
+\section{7. Conclusion}
+In this assignment run, LR 0.025 was the best initial learning rate under the 15-epoch budget. For long training, cosine annealing worked better than constant LR. With cosine fixed, weight decay $5\times10^{-4}$ performed better than $1\times10^{-4}$. Adding mixup improved validation and test performance further. The final model reached 82.55\% test accuracy.
+
+My main takeaway is that once training reaches 300 epochs, schedule and regularization choices matter more than small changes in initial LR.
+
+\FloatBarrier
+
+\begin{thebibliography}{9}
+\bibitem{tan2019efficientnet}
+M. Tan and Q. Le,
+\textit{EfficientNet: Rethinking model scaling for convolutional neural networks},
+ICML, 2019.
+
+\bibitem{loshchilov2017sgdr}
+I. Loshchilov and F. Hutter,
+\textit{SGDR: Stochastic gradient descent with warm restarts},
+ICLR, 2017.
+
+\bibitem{food11}
+Kaggle,
+\textit{Food-11 image dataset},
+\url{https://www.kaggle.com/datasets/trolukovich/food11-image-dataset}.
+
+\bibitem{zhang2019wd}
+G. Zhang, C. Wang, B. Xu, and R. Grosse,
+\textit{Three mechanisms of weight decay regularization},
+ICLR, 2019.
+
+\bibitem{zhang2018mixup}
+H. Zhang, M. Cisse, Y. N. Dauphin, and D. Lopez-Paz,
+\textit{mixup: Beyond empirical risk minimization},
+ICLR, 2018.
+\end{thebibliography}
+
+\end{document}

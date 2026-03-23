@@ -1,0 +1,7 @@
+{
+  "checkpoint": "/home/msai/prithvi005/deepLearning/second_run/checkpoints/mixup_a02/best.pt",
+  "split": "evaluation",
+  "num_samples": 3347,
+  "loss": 0.6113372510997509,
+  "accuracy": 0.825515386913654
+}

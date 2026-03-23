@@ -1,0 +1,85 @@
+{
+  "experiments": {
+    "lr_0p1": {
+      "status": "completed",
+      "started_at": "2026-03-20T12:50:48.904861+00:00",
+      "last_epoch": 14,
+      "best_val_acc": 0.5309037900874636,
+      "latest_checkpoint": "/home/msai/prithvi005/deepLearning/second_run/checkpoints/lr_0p1/latest.pt",
+      "updated_at": "2026-03-20T12:54:09.583288+00:00",
+      "completed_at": "2026-03-20T12:54:09.589120+00:00",
+      "best_checkpoint": "/home/msai/prithvi005/deepLearning/second_run/checkpoints/lr_0p1/best.pt"
+    },
+    "lr_0p025": {
+      "status": "completed",
+      "started_at": "2026-03-20T12:54:30.911605+00:00",
+      "last_epoch": 14,
+      "best_val_acc": 0.5326530612244897,
+      "latest_checkpoint": "/home/msai/prithvi005/deepLearning/second_run/checkpoints/lr_0p025/latest.pt",
+      "updated_at": "2026-03-20T12:57:50.968583+00:00",
+      "completed_at": "2026-03-20T12:57:50.977124+00:00",
+      "best_checkpoint": "/home/msai/prithvi005/deepLearning/second_run/checkpoints/lr_0p025/best.pt"
+    },
+    "lr_0p001": {
+      "status": "completed",
+      "started_at": "2026-03-20T12:58:13.898815+00:00",
+      "last_epoch": 14,
+      "best_val_acc": 0.441399416909621,
+      "latest_checkpoint": "/home/msai/prithvi005/deepLearning/second_run/checkpoints/lr_0p001/latest.pt",
+      "updated_at": "2026-03-20T13:01:34.055421+00:00",
+      "completed_at": "2026-03-20T13:01:34.061061+00:00",
+      "best_checkpoint": "/home/msai/prithvi005/deepLearning/second_run/checkpoints/lr_0p001/best.pt"
+    },
+    "schedule_constant": {
+      "status": "completed",
+      "started_at": "2026-03-20T13:01:58.221907+00:00",
+      "last_epoch": 299,
+      "best_val_acc": 0.719533527696793,
+      "latest_checkpoint": "/home/msai/prithvi005/deepLearning/second_run/checkpoints/schedule_constant/latest.pt",
+      "updated_at": "2026-03-20T14:08:01.728739+00:00",
+      "completed_at": "2026-03-20T14:08:01.742452+00:00",
+      "best_checkpoint": "/home/msai/prithvi005/deepLearning/second_run/checkpoints/schedule_constant/best.pt"
+    },
+    "schedule_cosine": {
+      "status": "completed",
+      "started_at": "2026-03-20T14:08:26.835665+00:00",
+      "last_epoch": 299,
+      "best_val_acc": 0.7268221574344024,
+      "latest_checkpoint": "/home/msai/prithvi005/deepLearning/second_run/checkpoints/schedule_cosine/latest.pt",
+      "updated_at": "2026-03-20T15:13:38.087052+00:00",
+      "completed_at": "2026-03-20T15:13:38.098057+00:00",
+      "best_checkpoint": "/home/msai/prithvi005/deepLearning/second_run/checkpoints/schedule_cosine/best.pt"
+    },
+    "wd_5e4": {
+      "status": "completed",
+      "started_at": "2026-03-20T15:14:06.512860+00:00",
+      "last_epoch": 299,
+      "best_val_acc": 0.7836734693877551,
+      "latest_checkpoint": "/home/msai/prithvi005/deepLearning/second_run/checkpoints/wd_5e4/latest.pt",
+      "updated_at": "2026-03-20T16:22:39.736749+00:00",
+      "completed_at": "2026-03-20T16:22:39.747881+00:00",
+      "best_checkpoint": "/home/msai/prithvi005/deepLearning/second_run/checkpoints/wd_5e4/best.pt"
+    },
+    "wd_1e4": {
+      "status": "completed",
+      "started_at": "2026-03-20T16:22:50.985528+00:00",
+      "last_epoch": 299,
+      "best_val_acc": 0.746938775510204,
+      "latest_checkpoint": "/home/msai/prithvi005/deepLearning/second_run/checkpoints/wd_1e4/latest.pt",
+      "updated_at": "2026-03-20T17:28:52.020255+00:00",
+      "completed_at": "2026-03-20T17:28:52.032038+00:00",
+      "best_checkpoint": "/home/msai/prithvi005/deepLearning/second_run/checkpoints/wd_1e4/best.pt"
+    },
+    "mixup_a02": {
+      "status": "completed",
+      "started_at": "2026-03-20T17:29:09.032407+00:00",
+      "last_epoch": 299,
+      "best_val_acc": 0.8008746355685131,
+      "latest_checkpoint": "/home/msai/prithvi005/deepLearning/second_run/checkpoints/mixup_a02/latest.pt",
+      "updated_at": "2026-03-20T18:36:49.451143+00:00",
+      "completed_at": "2026-03-20T18:36:49.463274+00:00",
+      "best_checkpoint": "/home/msai/prithvi005/deepLearning/second_run/checkpoints/mixup_a02/best.pt"
+    }
+  },
+  "updated_at": "2026-03-20T18:36:49.463894+00:00"
+}

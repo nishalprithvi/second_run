@@ -1,0 +1,54 @@
+{
+  "benchmark_lr": 0.1,
+  "batch_size": 128,
+  "num_workers": 8,
+  "sanity_loss": 2.43843150138855,
+  "epoch_seconds": 16.468753337860107,
+  "steps_per_epoch": 78,
+  "train_images": 9866,
+  "train_one_epoch": {
+    "train_loss": 2.5351816074325715,
+    "train_acc": 0.17818771538617476,
+    "val_loss": 2.36873002413758,
+    "val_acc": 0.17317784256559768
+  },
+  "dataloader_throughput_images_per_sec": 599.0738823757229,
+  "gpu_utilization_snapshot_before": {
+    "gpu_util_percent": 3.0,
+    "mem_util_percent": 3.0,
+    "memory_used_mib": 3151.0,
+    "memory_total_mib": 46068.0
+  },
+  "gpu_utilization_snapshot_after": {
+    "gpu_util_percent": 33.0,
+    "mem_util_percent": 26.0,
+    "memory_used_mib": 3205.0,
+    "memory_total_mib": 46068.0
+  },
+  "slurm_time_limit_seconds": 21600,
+  "guard_seconds": 900,
+  "safe_epochs_per_6h_job": 1256,
+  "planned_epochs_by_experiment": {
+    "lr_0.1": 15,
+    "lr_0.025": 15,
+    "lr_0.001": 15,
+    "schedule_constant": 300,
+    "schedule_cosine": 300,
+    "weight_decay_5e-4": 300,
+    "weight_decay_1e-4": 300,
+    "mixup_alpha_0.2": 300
+  },
+  "estimated_jobs_per_experiment": {
+    "lr_0.1": 1,
+    "lr_0.025": 1,
+    "lr_0.001": 1,
+    "schedule_constant": 1,
+    "schedule_cosine": 1,
+    "weight_decay_5e-4": 1,
+    "weight_decay_1e-4": 1,
+    "mixup_alpha_0.2": 1
+  },
+  "estimated_total_jobs": 8,
+  "estimated_total_seconds": 25444.223906993866,
+  "estimated_total_hours": 7.067839974164963
+}

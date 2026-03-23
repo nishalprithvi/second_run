@@ -1,0 +1,10 @@
+{
+  "selected_from": "phase_D_mixup",
+  "experiment": "mixup_a02",
+  "lr": 0.025,
+  "scheduler": "cosine",
+  "weight_decay": 0.0005,
+  "mixup_alpha": 0.2,
+  "checkpoint": "/home/msai/prithvi005/deepLearning/second_run/checkpoints/mixup_a02/best.pt",
+  "best_val_acc": 0.8008746355685131
+}
